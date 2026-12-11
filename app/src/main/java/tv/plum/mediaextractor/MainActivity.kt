@@ -86,10 +86,15 @@ class MainActivity : ComponentActivity() {
         acceptIncoming(intent)
     }
 
+    @Suppress("DEPRECATION")
     private fun checkMovieBox() {
         movieBoxInstalled = runCatching {
-            packageManager.getPackageInfo("com.community.oneroom", 0)
-        }.isSuccess
+            packageManager.getInstalledApplications(0).any { app ->
+                val label = packageManager.getApplicationLabel(app).toString()
+                label.contains("moviebox", ignoreCase = true) ||
+                    app.packageName.equals("com.community.oneroom", ignoreCase = true)
+            }
+        }.getOrDefault(false)
     }
 
     @Suppress("DEPRECATION")
